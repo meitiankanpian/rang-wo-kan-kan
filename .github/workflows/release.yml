@@ -145,3 +145,44 @@ jobs:
             --out "$OUT_APK" aligned.apk
 
           gh release upload "v${VERSION}" "$OUT_APK" --clobber
+
+      - name: Generate and upload latest.json for desktop auto-updater
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          REPO="${GITHUB_REPOSITORY}"
+          TAG="v${VERSION}"
+          node - <<'EOF'
+          const { execSync } = require('child_process');
+          const fs = require('fs');
+          const repo = process.env.GITHUB_REPOSITORY;
+          const version = JSON.parse(fs.readFileSync('package.json', 'utf8')).version;
+          const tag = `v${version}`;
+          const rel = JSON.parse(execSync(`gh api repos/${repo}/releases/tags/${tag}`, { encoding: 'utf8' }));
+          const assets = rel.assets || [];
+          const findAsset = (suffix) => assets.find((a) => a.name.endsWith(suffix));
+          const readSig = (asset) => execSync(`curl -fsSL "${asset.browser_download_url}"`, { encoding: 'utf8' }).trim();
+          const platforms = {};
+          const mapping = [
+            ['darwin-aarch64', '_aarch64.app.tar.gz', '_aarch64.app.tar.gz.sig'],
+            ['darwin-x86_64', '_x64.app.tar.gz', '_x64.app.tar.gz.sig'],
+            ['windows-x86_64', '_x64-setup.exe', '_x64-setup.exe.sig'],
+          ];
+          for (const [key, binSuffix, sigSuffix] of mapping) {
+            const bin = findAsset(binSuffix);
+            const sig = findAsset(sigSuffix);
+            if (bin && sig) {
+              platforms[key] = { signature: readSig(sig), url: bin.browser_download_url };
+            }
+          }
+          const manifest = {
+            version,
+            notes: `让我看看 ${tag} 发布更新`,
+            pub_date: new Date().toISOString(),
+            platforms,
+          };
+          fs.writeFileSync('latest.json', JSON.stringify(manifest, null, 2));
+          console.log('Generated latest.json for platforms:', Object.keys(platforms));
+          EOF
+          gh release upload "$TAG" latest.json --clobber
