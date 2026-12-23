@@ -3,9 +3,32 @@ import { getVersion } from '@tauri-apps/api/app'
 import { check, type Update } from '@tauri-apps/plugin-updater'
 import { relaunch } from '@tauri-apps/plugin-process'
 
-const currentVersion = ref('1.1.0')
+const GITHUB_RELEASES_URL = 'https://github.com/meitiankanpian/rang-wo-kan-kan/releases/latest'
+const GITHUB_API_LATEST = 'https://api.github.com/repos/meitiankanpian/rang-wo-kan-kan/releases/latest'
+
+const isMobileDevice = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+
+function compareSemver(a: string, b: string): number {
+  const pa = a.replace(/^v/, '').split('.').map(Number)
+  const pb = b.replace(/^v/, '').split('.').map(Number)
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const na = pa[i] || 0
+    const nb = pb[i] || 0
+    if (na !== nb) return na - nb
+  }
+  return 0
+}
+
+export interface AvailableRelease {
+  version: string
+  body?: string
+  nativeUpdate?: Update
+  downloadUrl?: string
+}
+
+const currentVersion = ref('1.2.0')
 const checking = ref(false)
-const availableUpdate = ref<Update | null>(null)
+const availableUpdate = ref<AvailableRelease | null>(null)
 const dismissed = ref(false)
 const downloading = ref(false)
 const downloadProgress = ref(0)
@@ -32,9 +55,34 @@ export function useUpdater() {
     checking.value = true
     statusText.value = '正在检查 GitHub 最新版本...'
     try {
+      if (isMobileDevice()) {
+        const resp = await fetch(GITHUB_API_LATEST)
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`)
+        const data = await resp.json()
+        const latestVer = String(data.tag_name || '').replace(/^v/, '')
+        if (latestVer && compareSemver(latestVer, currentVersion.value) > 0) {
+          const apkAsset = (data.assets || []).find((a: any) => String(a.name).endsWith('.apk'))
+          availableUpdate.value = {
+            version: latestVer,
+            body: data.body || '',
+            downloadUrl: apkAsset?.browser_download_url || GITHUB_RELEASES_URL,
+          }
+          dismissed.value = false
+          statusText.value = `发现新版本 v${latestVer}`
+          return { hasUpdate: true, message: `发现新版本 v${latestVer}！` }
+        }
+        availableUpdate.value = null
+        statusText.value = `当前 v${currentVersion.value} 已是最新版本`
+        return { hasUpdate: false, message: `当前 v${currentVersion.value} 已是最新版本` }
+      }
+
       const update = await check()
       if (update) {
-        availableUpdate.value = update
+        availableUpdate.value = {
+          version: update.version,
+          body: update.body,
+          nativeUpdate: update,
+        }
         dismissed.value = false
         statusText.value = `发现新版本 v${update.version}`
         return { hasUpdate: true, message: `发现新版本 v${update.version}！` }
@@ -54,6 +102,13 @@ export function useUpdater() {
   async function installUpdateAndRelaunch(onError?: (msg: string) => void) {
     const update = availableUpdate.value
     if (!update || downloading.value) return
+
+    // Mobile APK download redirect
+    if (!update.nativeUpdate) {
+      window.open(update.downloadUrl || GITHUB_RELEASES_URL, '_blank', 'noopener,noreferrer')
+      return
+    }
+
     downloading.value = true
     downloadProgress.value = 0
     statusText.value = `正在下载 v${update.version}...`
@@ -62,7 +117,7 @@ export function useUpdater() {
     let total = 0
 
     try {
-      await update.downloadAndInstall((event) => {
+      await update.nativeUpdate.downloadAndInstall((event) => {
         if (event.event === 'Started') {
           total = event.data.contentLength || 0
         } else if (event.event === 'Progress') {

@@ -278,10 +278,27 @@ onMounted(async () => {
       @toast="showToast"
     />
 
-    <!-- Main App Shell (macOS Sidebar Layout) -->
-    <div v-else class="h-full flex">
-      <!-- Left Sidebar -->
-      <aside class="w-56 shrink-0 bg-[#f2eee7] border-r border-stone-200/80 flex flex-col select-none">
+    <!-- Main App Shell (Desktop Sidebar + Mobile Bottom Nav) -->
+    <div v-else class="h-full flex flex-col md:flex-row">
+      <!-- Mobile Top Bar -->
+      <header class="md:hidden shrink-0 h-12 px-4 bg-[#f2eee7] border-b border-stone-200/80 flex items-center justify-between select-none">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-lg bg-stone-900 text-amber-400 flex items-center justify-center shadow-sm">
+            <BookOpen class="w-3.5 h-3.5" />
+          </div>
+          <span class="font-bold text-sm tracking-tight text-stone-800">让我看看</span>
+        </div>
+        <button
+          @click="handleImportLocal"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-medium bg-white border border-stone-200 text-stone-700"
+        >
+          <FolderPlus class="w-3.5 h-3.5 text-amber-600" />
+          导入本地
+        </button>
+      </header>
+
+      <!-- Desktop Left Sidebar -->
+      <aside class="hidden md:flex w-56 shrink-0 bg-[#f2eee7] border-r border-stone-200/80 flex-col select-none">
         <!-- macOS Traffic Lights Safe Area + Draggable Title -->
         <div
           data-tauri-drag-region
@@ -348,9 +365,9 @@ onMounted(async () => {
       </aside>
 
       <!-- Right Main Content -->
-      <main class="flex-1 min-w-0 h-full flex flex-col bg-[#faf8f5]">
-        <!-- Subtle top drag region -->
-        <div data-tauri-drag-region class="h-3 shrink-0" />
+      <main class="flex-1 min-w-0 min-h-0 flex flex-col bg-[#faf8f5]">
+        <!-- Subtle top drag region (desktop only) -->
+        <div data-tauri-drag-region class="hidden md:block h-3 shrink-0" />
 
         <div class="flex-1 min-h-0">
           <BookshelfView
@@ -399,6 +416,20 @@ onMounted(async () => {
           />
         </div>
       </main>
+
+      <!-- Mobile Bottom Tab Bar -->
+      <nav class="md:hidden shrink-0 bg-[#f2eee7] border-t border-stone-200/80 grid grid-cols-4 px-2 py-1.5 select-none">
+        <button
+          v-for="item in navItems"
+          :key="item.id"
+          @click="activeTab = item.id"
+          class="flex flex-col items-center justify-center gap-0.5 py-1 rounded-lg text-[11px] font-medium transition"
+          :class="activeTab === item.id ? 'text-amber-700 font-semibold' : 'text-stone-500'"
+        >
+          <component :is="item.icon" class="w-4 h-4" />
+          <span>{{ item.label.replace('我的', '').replace('在线', '').replace('管理', '').replace('偏好', '') }}</span>
+        </button>
+      </nav>
     </div>
 
     <!-- Auto Update Banner -->

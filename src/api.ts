@@ -14,6 +14,8 @@ import type {
   SourceTestResult,
 } from './types'
 
+const isMobileDevice = () => /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
+
 export const api = {
   // Bookshelf
   getBookshelf: () => invoke<ShelfBook[]>('get_bookshelf'),
@@ -37,7 +39,13 @@ export const api = {
   searchBooks: (keyword: string, sourceId?: string) =>
     invoke<AggregateSearchResponse>('search_books', { keyword, sourceId }),
   shuqiRecommendations: () => invoke<SearchResult[]>('shuqi_recommendations'),
-  openShuqi: (link: string) => invoke<void>('open_shuqi', { link }),
+  openShuqi: async (link: string) => {
+    if (isMobileDevice()) {
+      window.open(link, '_blank', 'noopener,noreferrer')
+      return
+    }
+    return invoke<void>('open_shuqi', { link })
+  },
   getBookChapters: (bookId: string, forceRefresh = false) =>
     invoke<ChapterItem[]>('get_book_chapters', { bookId, forceRefresh }),
   getChapterContent: (bookId: string, chapterIndex: number, forceRefresh = false) =>
@@ -70,8 +78,9 @@ export const api = {
     return Array.isArray(selected) ? selected : [selected]
   },
 
-  // Global Boss Key (toggle window hide/show)
+  // Global Boss Key (toggle window hide/show, desktop only)
   setupBossKey: async (shortcut: string): Promise<void> => {
+    if (isMobileDevice()) return
     try {
       await unregisterAll()
       if (!shortcut || !shortcut.trim()) return
@@ -92,8 +101,9 @@ export const api = {
     }
   },
 
-  // Stealth / Mini Window toggle
+  // Stealth / Mini Window toggle (desktop only)
   setStealthWindowMode: async (enabled: boolean, alwaysOnTop = true): Promise<void> => {
+    if (isMobileDevice()) return
     try {
       const win = getCurrentWindow()
       if (enabled) {

@@ -60,11 +60,12 @@ jobs:
           releaseBody: |
             ## 让我看看 v__VERSION__
 
-            ### 下载说明
+            ### 下载说明（全平台支持）
             - **macOS (M1 / M2 / M3 / M4)**：下载 `aarch64.dmg`
             - **macOS (Intel 芯片)**：下载 `x64.dmg`
             - **Windows (64 位)**：下载 `x64-setup.exe` 直接双击安装
-            - 已安装旧版本的用户，打开 App 即可自动检测更新并一键升级！
+            - **Android 手机**：下载 `android-arm64.apk` 直接安装
+            - 桌面端已安装旧版本的用户，打开 App 即可自动检测更新并一键热升级！
 
             ### macOS 首次安装提示（免开发者公证）
             将 `让我看看.app` 拖入「应用程序」后，如遇 macOS 提示“无法验证开发者/已损坏”，在终端运行一次下方命令即可正常打开：
@@ -75,3 +76,72 @@ jobs:
           prerelease: false
           includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+  publish-android:
+    needs: publish-tauri
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Rust stable + Android target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Setup Android SDK & NDK env
+        run: |
+          NDK_PATH=$(ls -d "$ANDROID_HOME/ndk/"* | sort -V | tail -n 1)
+          BUILD_TOOLS=$(ls -d "$ANDROID_HOME/build-tools/"* | sort -V | tail -n 1)
+          echo "NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
+          echo "ANDROID_NDK_HOME=$NDK_PATH" >> $GITHUB_ENV
+          echo "$BUILD_TOOLS" >> $GITHUB_PATH
+
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund --registry=https://registry.npmjs.org/
+
+      - name: Init and build Android APK (arm64)
+        run: |
+          npx tauri android init --ci
+          npx tauri android build --apk --target aarch64
+
+      - name: Sign and upload Android APK to Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk -name "*.apk" | head -n 1)
+          echo "Found APK: $RAW_APK"
+          if [ -z "$RAW_APK" ]; then
+            echo "Error: APK not found!"
+            exit 1
+          fi
+
+          keytool -genkey -v -keystore release.keystore -alias rangwokankan \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass android123 -keypass android123 \
+            -dname "CN=RangWoKanKan, OU=Dev, O=Personal, L=Beijing, S=Beijing, C=CN"
+
+          zipalign -f 4 "$RAW_APK" aligned.apk
+          OUT_APK="rang-wo-kan-kan-v${VERSION}-android-arm64.apk"
+          apksigner sign --ks release.keystore --ks-key-alias rangwokankan \
+            --ks-pass pass:android123 --key-pass pass:android123 \
+            --out "$OUT_APK" aligned.apk
+
+          gh release upload "v${VERSION}" "$OUT_APK" --clobber

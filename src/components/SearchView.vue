@@ -91,7 +91,7 @@ function doSearch(customKw?: string) {
 <template>
   <div class="h-full flex flex-col">
     <!-- Search Header -->
-    <div class="px-8 pt-6 pb-5 border-b border-stone-200/70 bg-gradient-to-b from-amber-50/40 to-transparent">
+    <div class="px-4 md:px-8 pt-4 md:pt-6 pb-4 md:pb-5 border-b border-stone-200/70 bg-gradient-to-b from-amber-50/40 to-transparent">
       <div class="flex items-center justify-between mb-4">
         <div>
           <h1 class="text-2xl font-bold text-stone-800 tracking-tight">在线搜书</h1>

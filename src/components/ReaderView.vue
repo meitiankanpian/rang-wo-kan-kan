@@ -275,7 +275,7 @@ watch(
     <header
       data-tauri-drag-region
       class="shrink-0 border-b backdrop-blur-md flex items-center justify-between gap-2 transition-colors select-none"
-      :class="[themeClasses.bar, stealthMode ? 'h-10 pl-20 pr-3' : 'h-12 pl-24 pr-5']"
+      :class="[themeClasses.bar, stealthMode ? 'h-10 pl-3 md:pl-20 pr-3' : 'h-12 pl-3 md:pl-24 pr-3 md:pr-5']"
     >
       <div class="flex items-center gap-2 min-w-0">
         <button
@@ -331,7 +331,7 @@ watch(
 
         <button
           @click="emit('toggle-stealth')"
-          class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs hover:bg-black/10 transition"
+          class="hidden md:inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs hover:bg-black/10 transition"
           :title="stealthMode ? '退出摸鱼小窗' : '切换摸鱼小窗（置顶低调阅读）'"
         >
           <Eye v-if="stealthMode" class="w-3.5 h-3.5" />

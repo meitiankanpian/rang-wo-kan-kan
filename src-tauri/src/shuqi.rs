@@ -5,16 +5,19 @@ use crate::source_engine::eval_rule;
 use reqwest::Client;
 use scraper::{Html, Selector};
 use std::collections::HashSet;
+#[cfg(desktop)]
 use std::time::Duration;
-use tauri::{
-    webview::NewWindowResponse, AppHandle, WebviewUrl, WebviewWindow, WebviewWindowBuilder,
-};
+use tauri::AppHandle;
+#[cfg(desktop)]
+use tauri::{webview::NewWindowResponse, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
+#[cfg(desktop)]
 use tokio::time::{sleep, timeout};
 use url::Url;
 
 pub const ID: &str = "builtin-shuqi";
 const BASE: &str = "https://www.shuqi.com";
 const SEARCH: &str = "https://www.shuqi.com/search?keyword={{key}}";
+#[cfg(desktop)]
 const NO_TEXT: &str = "书旗暂未显示本章正文，可以重试或前往书旗阅读。";
 
 pub fn source(created_at: i64) -> BookSource {
@@ -295,6 +298,7 @@ impl RenderedChapter {
     }
 }
 
+#[cfg(desktop)]
 async fn wait_for_text(view: &WebviewWindow, title: &str) -> Result<String, String> {
     loop {
         sleep(Duration::from_millis(300)).await;
@@ -314,6 +318,7 @@ async fn wait_for_text(view: &WebviewWindow, title: &str) -> Result<String, Stri
     }
 }
 
+#[cfg(desktop)]
 pub async fn read(app: &AppHandle, link: &str, title: &str) -> Result<String, String> {
     let url = reader_url(link)?;
     let label = format!("shuqi-{}", uuid::Uuid::new_v4());
@@ -330,6 +335,15 @@ pub async fn read(app: &AppHandle, link: &str, title: &str) -> Result<String, St
     let result = timeout(Duration::from_secs(24), wait_for_text(&view, title)).await;
     let _ = view.destroy();
     result.unwrap_or_else(|_| Err(NO_TEXT.into()))
+}
+
+#[cfg(mobile)]
+pub async fn read(_app: &AppHandle, link: &str, _title: &str) -> Result<String, String> {
+    let url = reader_url(link)?;
+    Err(format!(
+        "手机端暂不支持后台渲染书旗正文，请点击右上角「书旗」前往官方阅读页，或使用其他书源 / 导入本地 TXT、EPUB 阅读。\n{}",
+        url
+    ))
 }
 
 #[cfg(test)]

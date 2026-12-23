@@ -274,11 +274,19 @@ fn open_shuqi(link: String) -> Result<(), String> {
         .args(["/C", "start", "", url.as_str()])
         .status()
         .map_err(|e| e.to_string())?;
-    #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+    #[cfg(any(target_os = "android", target_os = "ios"))]
+    return Err(format!("请直接在浏览器打开：{}", url.as_str()));
+    #[cfg(all(
+        not(target_os = "macos"),
+        not(target_os = "windows"),
+        not(target_os = "android"),
+        not(target_os = "ios")
+    ))]
     let status = std::process::Command::new("xdg-open")
         .arg(url.as_str())
         .status()
         .map_err(|e| e.to_string())?;
+    #[cfg(not(any(target_os = "android", target_os = "ios")))]
     if status.success() { Ok(()) } else { Err("无法打开书旗网页".into()) }
 }
 
@@ -354,11 +362,16 @@ fn save_settings(
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
-    tauri::Builder::default()
+    let builder = tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_process::init());
+
+    #[cfg(desktop)]
+    let builder = builder
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin(tauri_plugin_updater::Builder::new().build())
-        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build());
+
+    builder
         .setup(|app| {
             let app_data = app
                 .path()

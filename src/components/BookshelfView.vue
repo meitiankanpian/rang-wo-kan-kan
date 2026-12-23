@@ -53,15 +53,15 @@ function formatLastRead(ts: number): string {
 <template>
   <div class="h-full flex flex-col">
     <!-- Header Bar -->
-    <div class="px-8 pt-6 pb-4 flex items-center justify-between gap-4 border-b border-stone-200/70">
+    <div class="px-4 md:px-8 pt-4 md:pt-6 pb-4 flex flex-wrap items-center justify-between gap-3 border-b border-stone-200/70">
       <div>
-        <h1 class="text-2xl font-bold text-stone-800 tracking-tight">我的书架</h1>
+        <h1 class="text-xl md:text-2xl font-bold text-stone-800 tracking-tight">我的书架</h1>
         <p class="text-xs text-stone-500 mt-0.5">
           共收藏 {{ books.length }} 本书 · 点击封面继续阅读
         </p>
       </div>
 
-      <div class="flex items-center gap-2.5">
+      <div class="flex flex-wrap items-center gap-2">
         <div class="relative">
           <Search class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
