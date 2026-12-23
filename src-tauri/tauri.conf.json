@@ -1,0 +1,55 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "让我看看",
+  "version": "1.1.0",
+  "identifier": "com.rangwokankan.reader",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "windows": [
+      {
+        "label": "main",
+        "title": "让我看看",
+        "width": 1160,
+        "height": 760,
+        "minWidth": 360,
+        "minHeight": 260,
+        "center": true,
+        "titleBarStyle": "Overlay",
+        "hiddenTitle": true,
+        "transparent": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "createUpdaterArtifacts": true,
+    "targets": ["app", "dmg"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.png"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    }
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhDQ0U5RjY5NDQ2OUJCQkYKUldTL3UybEVhWi9Pak5DcjJ5S2NxRHJTMlRqS0M2Nk01OW1FTFozWVZJSmN2enhQczc0c1RtNSsK",
+      "endpoints": [
+        "https://github.com/meitiankanpian/rang-wo-kan-kan/releases/latest/download/latest.json"
+      ]
+    }
+  }
+}

@@ -1,0 +1,34 @@
+[package]
+name = "rang-wo-kan-kan"
+version = "1.1.0"
+description = "让我看看 - Mac 独立小说阅读器"
+authors = ["xuxu"]
+edition = "2021"
+
+[lib]
+name = "rang_wo_kan_kan_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["macos-private-api"] }
+tauri-plugin-dialog = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-updater = "2"
+tauri-plugin-process = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["full"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "gzip", "deflate", "brotli"] }
+scraper = "0.22"
+encoding_rs = "0.8"
+regex = "1"
+url = "2"
+urlencoding = "2"
+rusqlite = { version = "0.32", features = ["bundled"] }
+uuid = { version = "1", features = ["v4"] }
+chrono = { version = "0.4", features = ["serde"] }
+zip = { version = "2", default-features = false, features = ["deflate"] }
+futures = "0.3"

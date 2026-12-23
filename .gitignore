@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+package-lock.json
+
+# Frontend build output
+dist/
+dist-ssr/
+
+# Rust / Tauri build artifacts
+src-tauri/target/
+src-tauri/gen/schemas/
+
+# Signing keys (never commit private keys!)
+*.key
+*.pem
+*.p12
+
+# macOS & Editors
+.DS_Store
+.vscode/
+.idea/
+*.log
+*.local
+
+# Local backup archives
+备份/
+*.zip
+*.dmg
