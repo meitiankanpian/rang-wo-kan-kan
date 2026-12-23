@@ -67,4 +67,5 @@ jobs:
             ```
           releaseDraft: false
           prerelease: false
+          includeUpdaterJson: true
           args: ${{ matrix.args }}
