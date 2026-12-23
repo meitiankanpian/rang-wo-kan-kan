@@ -16,9 +16,14 @@ jobs:
       matrix:
         include:
           - platform: macos-latest
-            args: '--target aarch64-apple-darwin'
+            args: '--target aarch64-apple-darwin --bundles app,dmg'
+            rust_targets: 'aarch64-apple-darwin'
           - platform: macos-latest
-            args: '--target x86_64-apple-darwin'
+            args: '--target x86_64-apple-darwin --bundles app,dmg'
+            rust_targets: 'x86_64-apple-darwin'
+          - platform: windows-latest
+            args: '--bundles nsis'
+            rust_targets: ''
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -33,7 +38,7 @@ jobs:
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: aarch64-apple-darwin,x86_64-apple-darwin
+          targets: ${{ matrix.rust_targets }}
 
       - name: Rust cache
         uses: swatinem/rust-cache@v2
@@ -56,11 +61,12 @@ jobs:
             ## 让我看看 v__VERSION__
 
             ### 下载说明
-            - **Apple Silicon (M1 / M2 / M3 / M4)**：下载 `aarch64.dmg`
-            - **Intel 芯片 Mac**：下载 `x64.dmg`
-            - 已安装旧版本的用户，直接打开 App 即可自动检测更新并一键升级！
+            - **macOS (M1 / M2 / M3 / M4)**：下载 `aarch64.dmg`
+            - **macOS (Intel 芯片)**：下载 `x64.dmg`
+            - **Windows (64 位)**：下载 `x64-setup.exe` 直接双击安装
+            - 已安装旧版本的用户，打开 App 即可自动检测更新并一键升级！
 
-            ### 首次安装提示（免开发者公证）
+            ### macOS 首次安装提示（免开发者公证）
             将 `让我看看.app` 拖入「应用程序」后，如遇 macOS 提示“无法验证开发者/已损坏”，在终端运行一次下方命令即可正常打开：
             ```bash
             xattr -cr /Applications/让我看看.app

@@ -264,8 +264,21 @@ async fn get_chapter_content(
 #[tauri::command]
 fn open_shuqi(link: String) -> Result<(), String> {
     let url = shuqi::official_url(&link)?;
+    #[cfg(target_os = "macos")]
     let status = std::process::Command::new("/usr/bin/open")
-        .arg(url.as_str()).status().map_err(|e| e.to_string())?;
+        .arg(url.as_str())
+        .status()
+        .map_err(|e| e.to_string())?;
+    #[cfg(target_os = "windows")]
+    let status = std::process::Command::new("cmd")
+        .args(["/C", "start", "", url.as_str()])
+        .status()
+        .map_err(|e| e.to_string())?;
+    #[cfg(all(not(target_os = "macos"), not(target_os = "windows")))]
+    let status = std::process::Command::new("xdg-open")
+        .arg(url.as_str())
+        .status()
+        .map_err(|e| e.to_string())?;
     if status.success() { Ok(()) } else { Err("无法打开书旗网页".into()) }
 }
 
