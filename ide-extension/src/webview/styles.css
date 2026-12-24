@@ -1,0 +1,566 @@
+/* 让我看看 IDE 侧边栏样式：默认适配当前 IDE 主题色，同时支持多款护眼/纸质阅读主题 */
+
+:root {
+  --bg: var(--vscode-sideBar-background, #1e1e1e);
+  --fg: var(--vscode-sideBar-foreground, #cccccc);
+  --muted: var(--vscode-descriptionForeground, #8c8c8c);
+  --border: var(--vscode-sideBarSectionHeader-border, rgba(128, 128, 128, 0.22));
+  --card-bg: var(--vscode-editorWidget-background, rgba(128, 128, 128, 0.08));
+  --hover-bg: var(--vscode-list-hoverBackground, rgba(128, 128, 128, 0.14));
+  --accent: var(--vscode-button-background, #0e639c);
+  --accent-fg: var(--vscode-button-foreground, #ffffff);
+  --accent-hover: var(--vscode-button-hoverBackground, #1177bb);
+  --input-bg: var(--vscode-input-background, #2d2d2d);
+  --input-fg: var(--vscode-input-foreground, #cccccc);
+  --input-border: var(--vscode-input-border, rgba(128, 128, 128, 0.35));
+  --danger: var(--vscode-errorForeground, #f14c4c);
+  --badge-bg: var(--vscode-badge-background, rgba(128, 128, 128, 0.25));
+  --badge-fg: var(--vscode-badge-foreground, #ffffff);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--vscode-font-family, -apple-system, BlinkMacSystemFont, 'PingFang SC', sans-serif);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* 主壳层 */
+.shell {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* 顶部导航栏 */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  color: var(--muted);
+  font-weight: 500;
+  transition: background 0.15s, color 0.15s;
+}
+
+.tab-btn:hover {
+  background: var(--hover-bg);
+  color: var(--fg);
+}
+
+.tab-btn.active {
+  background: var(--hover-bg);
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.tab-badge {
+  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 99px;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  line-height: 16px;
+}
+
+.tabs-spacer {
+  flex: 1;
+}
+
+/* 通用按钮 */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--fg);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--hover-bg);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: transparent;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-danger {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+.btn-icon {
+  padding: 4px 6px;
+  border-radius: 4px;
+  color: var(--fg);
+  font-size: 12px;
+}
+
+.btn-icon:hover:not(:disabled) {
+  background: var(--hover-bg);
+}
+
+/* 内容滚动区 */
+.panel {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* 表单输入 */
+.input,
+.textarea,
+.select {
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--input-fg);
+  outline: none;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  border-color: var(--accent);
+}
+
+.textarea {
+  resize: vertical;
+  min-height: 84px;
+  font-family: var(--vscode-editor-font-family, monospace);
+  font-size: 11px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.wrap {
+  flex-wrap: wrap;
+}
+
+/* 卡片列表 */
+.card {
+  padding: 8px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.card-clickable {
+  cursor: pointer;
+}
+
+.card-clickable:hover {
+  background: var(--hover-bg);
+}
+
+.book-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: var(--fg);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  font-size: 11px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.intro {
+  font-size: 11px;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tag {
+  display: inline-block;
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.tag-ok {
+  color: #4ec9b0;
+  border-color: rgba(78, 201, 176, 0.4);
+}
+
+.tag-warn {
+  color: #d7ba7d;
+  border-color: rgba(215, 186, 125, 0.45);
+}
+
+.tag-err {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+
+.empty {
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+/* ==================== 主编辑区阅读器视图 ==================== */
+.reader {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.reader.theme-ide {
+  --r-bg: var(--vscode-editor-background, var(--bg));
+  --r-fg: var(--vscode-editor-foreground, var(--fg));
+  --r-muted: var(--muted);
+  --r-bar: var(--vscode-editorGroupHeader-tabsBackground, var(--bg));
+  --r-panel: var(--vscode-sideBar-background, var(--bg));
+  --r-border: var(--border);
+}
+
+.reader.theme-paper {
+  --r-bg: #f6f1e6;
+  --r-fg: #312921;
+  --r-muted: #8c7e6d;
+  --r-bar: #efe8d8;
+  --r-panel: #faf6ed;
+  --r-border: #e2d7c2;
+}
+
+.reader.theme-light {
+  --r-bg: #ffffff;
+  --r-fg: #292524;
+  --r-muted: #78716c;
+  --r-bar: #f8f8f8;
+  --r-panel: #ffffff;
+  --r-border: #e5e5e5;
+}
+
+.reader.theme-green {
+  --r-bg: #e3f0df;
+  --r-fg: #243825;
+  --r-muted: #5b755d;
+  --r-bar: #d9ead4;
+  --r-panel: #ecf5e9;
+  --r-border: #c3ddc0;
+}
+
+.reader.theme-dark {
+  --r-bg: #17171a;
+  --r-fg: #c9c9d1;
+  --r-muted: #6c6c78;
+  --r-bar: #1e1e23;
+  --r-panel: #202026;
+  --r-border: #2d2d35;
+}
+
+.reader {
+  background: var(--r-bg);
+  color: var(--r-fg);
+}
+
+.reader-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  background: var(--r-bar);
+  border-bottom: 1px solid var(--r-border);
+  flex-shrink: 0;
+}
+
+.reader-bar-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.9;
+}
+
+.reader-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 28px 32px 64px;
+  user-select: text;
+}
+
+.reader-article {
+  margin: 0 auto;
+  width: 100%;
+}
+
+.font-sans {
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+}
+
+.font-serif {
+  font-family: 'Songti SC', 'Noto Serif SC', 'STSong', Georgia, serif;
+}
+
+.font-kaiti {
+  font-family: 'Kaiti SC', 'STKaiti', 'KaiTi', serif;
+}
+
+.chapter-heading {
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 14px;
+}
+
+.chapter-body p {
+  text-indent: 2em;
+  word-break: break-word;
+}
+
+.chapter-footer {
+  margin-top: 22px;
+  padding-top: 12px;
+  border-top: 1px solid var(--r-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.reader-btn {
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  color: var(--r-fg);
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.reader-btn:hover:not(:disabled) {
+  background: rgba(128, 128, 128, 0.25);
+}
+
+/* 抽屉与浮层（主编辑区左侧目录抽屉 / 右上排版设置浮层） */
+.drawer {
+  position: absolute;
+  top: 38px;
+  left: 0;
+  bottom: 0;
+  width: min(300px, 85%);
+  z-index: 20;
+  background: var(--r-panel);
+  color: var(--r-fg);
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--r-border);
+  box-shadow: 8px 0 24px rgba(0, 0, 0, 0.25);
+}
+
+.drawer-head {
+  padding: 8px;
+  border-bottom: 1px solid var(--r-border);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.drawer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+
+.toc-item {
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 11.5px;
+  color: var(--r-fg);
+}
+
+.toc-item:hover {
+  background: rgba(128, 128, 128, 0.14);
+}
+
+.toc-item.current {
+  font-weight: 700;
+  color: #e09145;
+  background: rgba(224, 145, 69, 0.14);
+}
+
+.toc-item-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.style-popover {
+  position: absolute;
+  top: 44px;
+  right: 14px;
+  width: min(290px, calc(100% - 28px));
+  z-index: 25;
+  background: var(--r-panel);
+  color: var(--r-fg);
+  border: 1px solid var(--r-border);
+  border-radius: 8px;
+  padding: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.theme-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.theme-chip {
+  padding: 5px 2px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  text-align: center;
+  border: 1px solid var(--r-border);
+}
+
+.theme-chip.active {
+  outline: 2px solid #e09145;
+}
+
+.font-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+/* 书源编辑表单 */
+.form-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  display: block;
+  font-size: 10.5px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+
+/* Toast 提示 */
+.toast {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  z-index: 50;
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: rgba(24, 24, 27, 0.94);
+  color: #fef3c7;
+  font-size: 11px;
+  text-align: center;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}

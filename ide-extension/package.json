@@ -1,0 +1,77 @@
+{
+  "name": "rang-wo-kan-kan-ide",
+  "displayName": "让我看看 · IDE 小说阅读器",
+  "description": "基于「让我看看」打造的 VS Code / Cursor / Antigravity 侧边栏阅读器，支持本地 TXT/EPUB/MD、在线书源（兼容 Legado JSON）及书旗免费章节。",
+  "version": "0.1.0",
+  "publisher": "meitiankanpian",
+  "repository": "https://github.com/meitiankanpian/rang-wo-kan-kan",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onView:rangWoKanKan.sidebar"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "rangWoKanKan",
+          "title": "让我看看",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "rangWoKanKan": [
+        {
+          "type": "webview",
+          "id": "rangWoKanKan.sidebar",
+          "name": "让我看看"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "rangWoKanKan.focus",
+        "title": "让我看看: 打开阅读侧边栏"
+      },
+      {
+        "command": "rangWoKanKan.importLocal",
+        "title": "让我看看: 导入本地书籍 (TXT / EPUB / MD)",
+        "icon": "$(folder-opened)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "rangWoKanKan.importLocal",
+          "when": "view == rangWoKanKan.sidebar",
+          "group": "navigation"
+        }
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "esbuild test/core.test.ts --bundle --platform=node --format=cjs --outfile=dist/core.test.cjs && node --test dist/core.test.cjs",
+    "package": "npm run build && printf 'y\\n' | npx --yes @vscode/vsce package --no-dependencies"
+  },
+  "dependencies": {
+    "adm-zip": "^0.5.16",
+    "cheerio": "^1.0.0",
+    "iconv-lite": "^0.6.3"
+  },
+  "devDependencies": {
+    "@types/adm-zip": "^0.5.7",
+    "@types/node": "^22.10.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.7.2"
+  }
+}
